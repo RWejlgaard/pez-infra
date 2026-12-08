@@ -20,6 +20,26 @@
     force: true
   when: common_github_cli_source.stat.exists
 
+# Updawg's apt repo rotated its signing key (to E03ADBB0...8C18) in early
+# October. Hosts installed before that (nuremberg-a, london-c) kept the old
+# key, apt update failed, and every deploy on them died at the first apt task.
+# The repo itself comes from Updawg's install script; keep its keyring in sync
+# with the published key wherever it is configured.
+- name: Detect Updawg apt source
+  ansible.builtin.stat:
+    path: /etc/apt/sources.list.d/updawg.list
+  register: common_updawg_source
+
+- name: Refresh Updawg apt keyring
+  ansible.builtin.get_url:
+    url: https://pkg.updawg.net/updawg.asc
+    dest: /etc/apt/keyrings/updawg.asc
+    owner: root
+    group: root
+    mode: '0644'
+    force: true
+  when: common_updawg_source.stat.exists
+
 - name: Install deb822_repository dependency
   ansible.builtin.apt:
     name: python3-debian
