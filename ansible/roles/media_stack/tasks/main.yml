@@ -162,6 +162,21 @@
     mode: '0600'
   notify: Restart transmission
 
+- name: Create transmission systemd drop-in directory
+  ansible.builtin.file:
+    path: /etc/systemd/system/transmission-daemon.service.d
+    state: directory
+    mode: '0755'
+
+- name: Deploy transmission restart policy
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/services/transmission/systemd/restart.conf"
+    dest: /etc/systemd/system/transmission-daemon.service.d/restart.conf
+    mode: '0644'
+  notify:
+    - Reload systemd daemon
+    - Restart transmission
+
 - name: Deploy vsftpd config
   ansible.builtin.copy:
     src: "{{ playbook_dir }}/services/vsftpd/config/london-b.conf"
