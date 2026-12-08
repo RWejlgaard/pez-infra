@@ -30,7 +30,7 @@ jobs:
       - name: Read hosts from inventory
         id: discover
         run: |
-          HOSTS=$(grep 'ansible_host=' ansible/inventory/hosts.ini | awk '{print $1}' | jq -R . | jq -cs .)
+          HOSTS=$(grep -E '^[^#[:space:]].*ansible_host=' ansible/inventory/hosts.ini | awk '{print $1}' | jq -R . | jq -cs .)
           echo "hosts=$HOSTS" >> "$GITHUB_OUTPUT"
 
   deploy:
