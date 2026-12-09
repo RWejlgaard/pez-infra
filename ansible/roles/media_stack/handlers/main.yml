@@ -8,11 +8,6 @@
     name: smbd
     state: restarted
 
-- name: Restart transmission
-  ansible.builtin.systemd:
-    name: transmission-daemon
-    state: restarted
-
 - name: Restart vsftpd
   ansible.builtin.systemd:
     name: vsftpd

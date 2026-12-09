@@ -43,7 +43,7 @@ I run both Plex and Jellyfin — some clients work better with one than the othe
 | Bookshelf | 8787 | Docker (`ghcr.io/pennydreadful/bookshelf`, Readarr revival) | Authelia | readarr.pez.sh |
 | Prowlarr | 9696 | Custom systemd unit (`/opt/Prowlarr`) | Authelia | prowlarr.pez.sh |
 | Whisparr | — | Custom systemd unit (disabled) | — | — |
-| Transmission | 9091 | Native (apt/systemd) | Authelia | download.pez.sh |
+| Transmission | 9091 | Docker (linuxserver, host network) | Authelia | download.pez.sh |
 | Jellyseerr | 5055 | Docker | Own auth | request.pez.sh |
 | Overseerr | 5056 | Snap (`overseerr` from `latest/beta`) | Own auth | jellyfin-requests.pez.sh |
 

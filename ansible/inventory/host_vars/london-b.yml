@@ -11,6 +11,7 @@ docker_services:
   - smartctl-exporter
   - plex-exporter
   - bookshelf
+  - transmission
 
 # Snap-managed services (deployed by media_stack role)
 snap_services:
