@@ -1,6 +1,6 @@
 ---
 # media_stack role — deploys the full media stack on london-b
-# Manages: *arr suite, jellyfin, plex, transmission, samba,
+# Manages: *arr suite, jellyfin, plex, samba,
 #           ollama, vsftpd, and cron jobs.
 
 # ── Systemd service units (custom, not package-managed) ──
@@ -63,7 +63,6 @@
   loop:
     - jellyfin
     - plexmediaserver
-    - transmission-daemon
     - smbd
     - vsftpd
 
@@ -153,29 +152,44 @@
   when: media_stack_pve_backup_login.rc != 0
   no_log: true
 
-- name: Deploy transmission settings
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/services/transmission/config/settings.json"
-    dest: /etc/transmission-daemon/settings.json
-    owner: debian-transmission
-    group: debian-transmission
-    mode: '0600'
-  notify: Restart transmission
+# Transmission moved to the linuxserver/transmission container (docker_services)
+# because Ubuntu 26.04's 4.1.1 segfaults on a peer reqq < 32 (upstream #8713,
+# fixed in 4.1.2). Keep the apt daemon from ever starting again: it would fight
+# the container for ports 9091/6881.
+- name: Stop and disable the retired transmission-daemon unit
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    state: stopped
+    enabled: false
+  failed_when: false
 
-- name: Create transmission systemd drop-in directory
+# london-b had a hand-written unit in /etc/systemd/system, which blocks
+# masking ("File ... already exists"). Remove it so the mask can take its place.
+- name: Check for a custom transmission-daemon unit file
+  ansible.builtin.stat:
+    path: /etc/systemd/system/transmission-daemon.service
+  register: media_stack_transmission_unit
+
+# Only a regular file: once masked, this path is the mask's /dev/null symlink.
+- name: Remove custom transmission-daemon unit file
+  ansible.builtin.file:
+    path: /etc/systemd/system/transmission-daemon.service
+    state: absent
+  when:
+    - media_stack_transmission_unit.stat.exists
+    - not media_stack_transmission_unit.stat.islnk
+
+- name: Mask the retired transmission-daemon unit
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    masked: true
+    daemon_reload: true
+
+- name: Remove retired transmission-daemon drop-in
   ansible.builtin.file:
     path: /etc/systemd/system/transmission-daemon.service.d
-    state: directory
-    mode: '0755'
-
-- name: Deploy transmission restart policy
-  ansible.builtin.copy:
-    src: "{{ playbook_dir }}/services/transmission/systemd/restart.conf"
-    dest: /etc/systemd/system/transmission-daemon.service.d/restart.conf
-    mode: '0644'
-  notify:
-    - Reload systemd daemon
-    - Restart transmission
+    state: absent
+  notify: Reload systemd daemon
 
 - name: Deploy vsftpd config
   ansible.builtin.copy:

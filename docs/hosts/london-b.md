@@ -86,7 +86,7 @@ The media automation suite and several supporting services run as native systemd
 | Whisparr | whisparr | /opt/Whisparr, custom unit (disabled) |
 | Plex | plexmediaserver | Package-managed |
 | Jellyfin | jellyfin | Package-managed |
-| Transmission | transmission-daemon | Package-managed |
+| Transmission | transmission (Docker) | linuxserver/transmission, state in /opt/docker/transmission/config |
 | Samba | smbd | Package-managed |
 | Ollama | ollama | /usr/local/bin, custom unit |
 | Syncthing | syncthing@pez | Package-managed, user instance |

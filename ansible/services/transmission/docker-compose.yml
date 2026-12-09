@@ -1,0 +1,32 @@
+---
+# Transmission - BitTorrent client for Sonarr/Radarr/Lidarr
+# Host: london-b (100.84.65.101)
+# Data: /opt/docker/transmission/config (settings, resume, torrents)
+#       /hdd/downloads (same path as inside, so torrent paths and *arr imports
+#       are unchanged from the old apt daemon)
+# Access: https://download.pez.sh (via Caddy on helsinki-a), RPC on :9091
+#
+# Replaces Ubuntu's transmission-daemon 4.1.1, which segfaults when a peer
+# sends reqq < 32 (upstream #8713, fixed in 4.1.2).
+#
+# network_mode: host on purpose. Published Docker ports bypass ufw, and the
+# *arr apps reach it at localhost:9091/transmission/. Host networking keeps
+# both exactly as they were with the apt daemon.
+#
+# config/settings.json is synced from this repo, but Transmission writes its
+# in-memory settings back on stop. To change settings, stop the container,
+# deploy, then start it.
+
+services:
+  transmission:
+    image: lscr.io/linuxserver/transmission:4.1.4
+    container_name: transmission
+    restart: unless-stopped
+    network_mode: host
+    environment:
+      PUID: "111"   # debian-transmission, so file ownership is unchanged
+      PGID: "118"
+      TZ: Europe/London
+    volumes:
+      - /opt/docker/transmission/config:/config
+      - /hdd/downloads:/hdd/downloads
