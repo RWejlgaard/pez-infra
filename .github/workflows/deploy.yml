@@ -29,7 +29,7 @@ jobs:
       - name: Build host matrix
         id: prepare
         run: |
-          ALL_HOSTS=$(grep 'ansible_host=' ansible/inventory/hosts.ini | awk '{print $1}' | jq -R . | jq -cs .)
+          ALL_HOSTS=$(grep -E '^[^#[:space:]].*ansible_host=' ansible/inventory/hosts.ini | awk '{print $1}' | jq -R . | jq -cs .)
           TARGET="${{ inputs.target }}"
           if [ "$TARGET" = "all" ]; then
             echo "hosts=$ALL_HOSTS" >> "$GITHUB_OUTPUT"
