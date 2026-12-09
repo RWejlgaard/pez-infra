@@ -156,13 +156,34 @@
 # because Ubuntu 26.04's 4.1.1 segfaults on a peer reqq < 32 (upstream #8713,
 # fixed in 4.1.2). Keep the apt daemon from ever starting again: it would fight
 # the container for ports 9091/6881.
-- name: Stop, disable and mask the retired transmission-daemon unit
+- name: Stop and disable the retired transmission-daemon unit
   ansible.builtin.systemd:
     name: transmission-daemon
     state: stopped
     enabled: false
-    masked: true
   failed_when: false
+
+# london-b had a hand-written unit in /etc/systemd/system, which blocks
+# masking ("File ... already exists"). Remove it so the mask can take its place.
+- name: Check for a custom transmission-daemon unit file
+  ansible.builtin.stat:
+    path: /etc/systemd/system/transmission-daemon.service
+  register: media_stack_transmission_unit
+
+# Only a regular file: once masked, this path is the mask's /dev/null symlink.
+- name: Remove custom transmission-daemon unit file
+  ansible.builtin.file:
+    path: /etc/systemd/system/transmission-daemon.service
+    state: absent
+  when:
+    - media_stack_transmission_unit.stat.exists
+    - not media_stack_transmission_unit.stat.islnk
+
+- name: Mask the retired transmission-daemon unit
+  ansible.builtin.systemd:
+    name: transmission-daemon
+    masked: true
+    daemon_reload: true
 
 - name: Remove retired transmission-daemon drop-in
   ansible.builtin.file:
