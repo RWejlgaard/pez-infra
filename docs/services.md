@@ -38,7 +38,7 @@ I run both Plex and Jellyfin — some clients work better with one than the othe
 | Service | Port | Deployment | Auth | URL |
 |---------|------|-----------|------|-----|
 | Radarr | 7878 | Custom systemd unit (`/opt/Radarr`) | Authelia | radarr.pez.sh |
-| Sonarr | 8989 | Native (apt/systemd, mono) | Authelia | sonarr.pez.sh |
+| Sonarr | 8989 | Native (systemd, /opt/Sonarr v4) | Authelia | sonarr.pez.sh |
 | Lidarr | 8686 | Custom systemd unit (`/opt/Lidarr`) | Authelia | lidarr.pez.sh |
 | Bookshelf | 8787 | Docker (`ghcr.io/pennydreadful/bookshelf`, Readarr revival) | Authelia | readarr.pez.sh |
 | Prowlarr | 9696 | Custom systemd unit (`/opt/Prowlarr`) | Authelia | prowlarr.pez.sh |
