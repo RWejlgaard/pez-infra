@@ -1,0 +1,5 @@
+---
+# Docker's loki log driver endpoint. Was read from hostvars['london-a'], which
+# broke every deploy once london-a left the inventory (#164). Same URL, now
+# independent of the inventory.
+docker_loki_url: "http://100.122.180.98:3100/loki/api/v1/push"
