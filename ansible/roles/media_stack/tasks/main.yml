@@ -212,6 +212,16 @@
     dest: /root/scripts/movie-rename-fix.fish
     mode: '0755'
 
+# Fake releases on public trackers hide .exe/.scr payloads behind normal
+# titles (18 landed in /hdd/downloads in Oct-Nov 2026). Sonarr/Radarr only
+# see the title at grab time, so check torrent file lists in Transmission and
+# blocklist+remove offenders through the owning app's queue API.
+- name: Deploy torrent-exe-guard script
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/scripts/torrent-exe-guard.py"
+    dest: /root/scripts/torrent-exe-guard.py
+    mode: '0755'
+
 # ── Cron jobs ──
 
 - name: Movie rename fix (hourly)
@@ -219,6 +229,13 @@
     name: "Movie rename fix"
     minute: "0"
     job: "/root/scripts/movie-rename-fix.fish"
+    user: root
+
+- name: Run torrent-exe-guard every 2 minutes
+  ansible.builtin.cron:
+    name: "torrent-exe-guard"
+    minute: "*/2"
+    job: "/usr/bin/python3 /root/scripts/torrent-exe-guard.py >/dev/null"
     user: root
 
 - name: Restart radarr at midnight

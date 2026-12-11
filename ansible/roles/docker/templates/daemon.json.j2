@@ -1,7 +1,7 @@
 {{ {
   "log-driver": "loki",
   "log-opts": {
-    "loki-url": "http://" ~ hostvars['london-a']['ansible_host'] ~ ":3100/loki/api/v1/push",
+    "loki-url": docker_loki_url,
     "loki-external-labels": "host=" ~ inventory_hostname ~ ",job=docker",
     "loki-retries": "5",
     "loki-batch-size": "400",

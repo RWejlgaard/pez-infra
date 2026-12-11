@@ -79,7 +79,7 @@ The media automation suite and several supporting services run as native systemd
 
 | Service | Unit Name | Notes |
 |---------|-----------|-------|
-| Sonarr | sonarr | Package-managed (mono) |
+| Sonarr | sonarr | Manual install, /opt/Sonarr (v4) |
 | Radarr | radarr | /opt/Radarr, custom unit |
 | Prowlarr | prowlarr | /opt/Prowlarr, custom unit |
 | Lidarr | lidarr | /opt/Lidarr, custom unit |
