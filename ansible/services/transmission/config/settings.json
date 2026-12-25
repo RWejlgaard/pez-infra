@@ -45,6 +45,9 @@
     "prefetch-enabled": true,
     "queue-stalled-enabled": true,
     "queue-stalled-minutes": 30,
+    "preferred_transports": [
+        "tcp"
+    ],
     "ratio-limit": 0,
     "ratio-limit-enabled": true,
     "rename-partial-files": true,
